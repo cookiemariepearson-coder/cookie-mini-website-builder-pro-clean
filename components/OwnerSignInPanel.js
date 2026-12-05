@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import PasswordVisibilityToggle from './PasswordVisibilityToggle';
 import { useEffect, useRef, useState } from 'react';
 
 export default function OwnerSignInPanel({ returnPath = '/admin', description = 'Enter the owner email and password to open this protected dashboard.' }) {
@@ -86,14 +87,7 @@ export default function OwnerSignInPanel({ returnPath = '/admin', description = 
             value={password}
             onChange={(event) => setPassword(event.target.value)}
           />
-          <button
-            className="btn light passwordToggle"
-            type="button"
-            aria-controls="owner-sign-in-password"
-            aria-pressed={showPassword}
-            aria-label={showPassword ? 'Hide owner password' : 'Show owner password'}
-            onClick={() => setShowPassword((visible) => !visible)}
-          >{showPassword ? 'Hide Password' : 'Show Password'}</button>
+          <PasswordVisibilityToggle visible={showPassword} controls="owner-sign-in-password" showLabel="Show Password" hideLabel="Hide Password" onToggle={() => setShowPassword(visible => !visible)} />
         </div>
       </div>
       <div className="ownerAuthHoneypot" aria-hidden="true">

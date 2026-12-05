@@ -1,5 +1,6 @@
 'use client';
 
+import PasswordVisibilityToggle from '../../../../components/PasswordVisibilityToggle';
 import { useEffect, useState } from 'react';
 import Nav from '../../../../lib/Nav';
 
@@ -7,6 +8,7 @@ export default function CustomerPasswordRecoveryPage() {
   const [password, setPassword] = useState('');
   const [passwordConfirmation, setPasswordConfirmation] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmation, setShowConfirmation] = useState(false);
   const [tokenHash, setTokenHash] = useState('');
   const [type, setType] = useState('');
   const [returnPath, setReturnPath] = useState('/customer');
@@ -28,6 +30,8 @@ export default function CustomerPasswordRecoveryPage() {
       return;
     }
     setBusy(true);
+    setShowPassword(false);
+    setShowConfirmation(false);
     setMessage('Updating your password securely…');
     try {
       const response = await fetch('/api/auth/site-owner/password/update', {
@@ -60,13 +64,16 @@ export default function CustomerPasswordRecoveryPage() {
           <label htmlFor="recovery-password">New password</label>
           <div className="passwordInputRow">
             <input id="recovery-password" type={showPassword ? 'text' : 'password'} required minLength={10} autoComplete="new-password" value={password} onChange={event => setPassword(event.target.value)} />
-            <button className="btn light passwordToggle" type="button" aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}>{showPassword ? 'Hide' : 'Show'}</button>
+            <PasswordVisibilityToggle visible={showPassword} controls="recovery-password" showLabel="Show new password" hideLabel="Hide new password" onToggle={() => setShowPassword(visible => !visible)} />
           </div>
           <small>Use at least 10 characters. Pasting from a password manager is supported.</small>
         </div>
         <div className="field">
           <label htmlFor="recovery-password-confirmation">Confirm new password</label>
-          <input id="recovery-password-confirmation" type={showPassword ? 'text' : 'password'} required minLength={10} autoComplete="new-password" value={passwordConfirmation} onChange={event => setPasswordConfirmation(event.target.value)} />
+          <div className="passwordInputRow">
+            <input id="recovery-password-confirmation" type={showConfirmation ? 'text' : 'password'} required minLength={10} autoComplete="new-password" value={passwordConfirmation} onChange={event => setPasswordConfirmation(event.target.value)} />
+            <PasswordVisibilityToggle visible={showConfirmation} controls="recovery-password-confirmation" showLabel="Show confirmation password" hideLabel="Hide confirmation password" onToggle={() => setShowConfirmation(visible => !visible)} />
+          </div>
         </div>
         <button className="btn" type="submit" disabled={busy || !tokenHash || type !== 'recovery'}>{busy ? 'Saving…' : 'Save Password'}</button>
       </form>

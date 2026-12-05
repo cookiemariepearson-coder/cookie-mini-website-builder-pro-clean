@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import PasswordVisibilityToggle from './PasswordVisibilityToggle';
 import { useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -179,6 +180,7 @@ export default function AccountModalProvider({ children }) {
   async function submit(event) {
     event.preventDefault();
     setBusy(true);
+    setShowPassword(false);
     setError('');
     setMessage(mode === 'signin' ? 'Signing in securely…' : mode === 'create' ? 'Preparing your confirmation email…' : 'Preparing your password email…');
     try {
@@ -248,7 +250,7 @@ export default function AccountModalProvider({ children }) {
           <div className="field"><label htmlFor="account-email">Email</label><input id="account-email" required type="email" autoComplete="off" value={email} onChange={event => setEmail(event.target.value)} /></div>
           {mode !== 'reset' && <div className="field">
             <label htmlFor="account-password">Password</label>
-            <div className="passwordInputRow"><input id="account-password" required type={showPassword ? 'text' : 'password'} minLength={mode === 'create' ? 10 : undefined} autoComplete={mode === 'create' ? 'new-password' : 'current-password'} value={password} onChange={event => setPassword(event.target.value)} /><button className="btn light passwordToggle" type="button" aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}>{showPassword ? 'Hide' : 'Show'}</button></div>
+            <div className="passwordInputRow"><input id="account-password" required type={showPassword ? 'text' : 'password'} minLength={mode === 'create' ? 10 : undefined} autoComplete={mode === 'create' ? 'new-password' : 'current-password'} value={password} onChange={event => setPassword(event.target.value)} /><PasswordVisibilityToggle visible={showPassword} controls="account-password" onToggle={() => setShowPassword(value => !value)} /></div>
             {mode === 'create' && <small>Use at least 10 characters. Password-manager paste is supported.</small>}
           </div>}
           <div aria-hidden="true" className="accountHoneypot"><label htmlFor="account-company-website">Company website</label><input id="account-company-website" tabIndex="-1" autoComplete="off" value={companyWebsite} onChange={event => setCompanyWebsite(event.target.value)} /></div>
@@ -257,9 +259,9 @@ export default function AccountModalProvider({ children }) {
         {error && <div className="notice error accountModalMessage" role="alert">{error}</div>}
         {message && <div className="notice success accountModalMessage" role="status" aria-live="polite">{message}</div>}
         <div className="accountModalChoices">
-          {mode === 'signin' && <><button type="button" onClick={() => { setMode('reset'); setMessage(''); setError(''); }}>Forgot password or need to set one?</button><button type="button" onClick={() => { setMode('create'); setMessage(''); setError(''); }}>Need an account? Create Free Account</button></>}
-          {mode === 'create' && <button type="button" onClick={() => { setMode('signin'); setMessage(''); setError(''); }}>Already have an account? Sign In</button>}
-          {mode === 'reset' && <button type="button" onClick={() => { setMode('signin'); setMessage(''); setError(''); }}>Return to Sign In</button>}
+          {mode === 'signin' && <><button type="button" onClick={() => { setMode('reset'); setShowPassword(false); setMessage(''); setError(''); }}>Forgot password or need to set one?</button><button type="button" onClick={() => { setMode('create'); setShowPassword(false); setMessage(''); setError(''); }}>Need an account? Create Free Account</button></>}
+          {mode === 'create' && <button type="button" onClick={() => { setMode('signin'); setShowPassword(false); setMessage(''); setError(''); }}>Already have an account? Sign In</button>}
+          {mode === 'reset' && <button type="button" onClick={() => { setMode('signin'); setShowPassword(false); setMessage(''); setError(''); }}>Return to Sign In</button>}
           {guestAllowed && <button type="button" onClick={continueGuest}>Continue as Guest</button>}
         </div>
         <p className="accountModalLegal">By creating an account, you agree to the <Link href="/terms">Terms</Link> and acknowledge the <Link href="/privacy">Privacy Policy</Link>. Need help? <a href="mailto:hello@cookiesdigitalcreations.com">Contact Cookie</a>.</p>
