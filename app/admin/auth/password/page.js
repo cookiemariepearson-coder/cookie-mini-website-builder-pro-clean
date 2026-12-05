@@ -1,11 +1,13 @@
 'use client';
 
+import PasswordVisibilityToggle from '../../../../components/PasswordVisibilityToggle';
 import { useEffect, useRef, useState } from 'react';
 
 export default function OwnerPasswordRecoveryPage() {
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmation, setShowConfirmation] = useState(false);
   const [tokenHash, setTokenHash] = useState('');
   const [type, setType] = useState('');
   const [returnPath, setReturnPath] = useState('/admin');
@@ -34,6 +36,7 @@ export default function OwnerPasswordRecoveryPage() {
     }
     setBusy(true);
     setShowPassword(false);
+    setShowConfirmation(false);
     announce('Updating your owner password securely…');
     try {
       const response = await fetch('/api/auth/admin/password/update', {
@@ -52,6 +55,7 @@ export default function OwnerPasswordRecoveryPage() {
       setPassword('');
       setConfirmation('');
       setShowPassword(false);
+      setShowConfirmation(false);
       announce(error?.message || 'Your owner password could not be updated. Request a new recovery link.', true);
     } finally {
       setBusy(false);
@@ -67,13 +71,16 @@ export default function OwnerPasswordRecoveryPage() {
         <label htmlFor="owner-recovery-password">New owner password</label>
         <div className="passwordInputRow">
           <input id="owner-recovery-password" type={showPassword ? 'text' : 'password'} required minLength={10} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} />
-          <button className="btn light passwordToggle" type="button" aria-controls="owner-recovery-password owner-recovery-confirmation" aria-pressed={showPassword} aria-label={showPassword ? 'Hide new owner password' : 'Show new owner password'} onClick={() => setShowPassword((visible) => !visible)}>{showPassword ? 'Hide Password' : 'Show Password'}</button>
+          <PasswordVisibilityToggle visible={showPassword} controls="owner-recovery-password" showLabel="Show new password" hideLabel="Hide new password" onToggle={() => setShowPassword(visible => !visible)} />
         </div>
         <small>Use at least 10 characters. Pasting from a password manager is supported.</small>
       </div>
       <div className="field">
         <label htmlFor="owner-recovery-confirmation">Confirm new owner password</label>
-        <input id="owner-recovery-confirmation" type={showPassword ? 'text' : 'password'} required minLength={10} autoComplete="new-password" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} />
+        <div className="passwordInputRow">
+          <input id="owner-recovery-confirmation" type={showConfirmation ? 'text' : 'password'} required minLength={10} autoComplete="new-password" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} />
+          <PasswordVisibilityToggle visible={showConfirmation} controls="owner-recovery-confirmation" showLabel="Show confirmation password" hideLabel="Hide confirmation password" onToggle={() => setShowConfirmation(visible => !visible)} />
+        </div>
       </div>
       <div className="ownerSignInActions">
         <button className="btn" type="submit" disabled={busy || !tokenHash || type !== 'recovery'}>{busy ? 'Saving…' : 'Save Owner Password'}</button>
