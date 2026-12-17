@@ -18,7 +18,7 @@ export default function OwnerFooter() {
       <nav className="ownerProjectLinks" aria-label="Footer policies and support">
         <Link href="/privacy">Privacy Policy</Link>
         <Link href="/terms">Terms of Service</Link>
-        <Link href="/refund-policy">Refund / Cancellation Policy</Link>
+        <Link href="/legal/refund">Refund / Cancellation Policy</Link>
         <Link href="/legal">Legal Hub</Link>
         <Link href="/contact">Contact Us</Link>
       </nav>

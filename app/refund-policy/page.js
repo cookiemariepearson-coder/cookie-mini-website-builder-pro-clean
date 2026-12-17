@@ -1,2 +1,5 @@
-import { redirect } from 'next/navigation';
-export default function Page(){ redirect('/legal/refund'); }
+import { permanentRedirect } from 'next/navigation';
+
+export default function Page() {
+  permanentRedirect('/legal/refund');
+}

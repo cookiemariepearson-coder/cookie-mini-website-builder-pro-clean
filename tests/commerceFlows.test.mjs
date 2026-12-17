@@ -96,11 +96,23 @@ test('policy and support links are publicly reachable from the homepage footer',
   for (const [href, label] of [
     ['\/privacy', 'Privacy Policy'],
     ['\/terms', 'Terms of Service'],
-    ['\/refund-policy', 'Refund \/ Cancellation Policy'],
+    ['\/legal\/refund', 'Refund \/ Cancellation Policy'],
     ['\/legal', 'Legal Hub'],
     ['\/contact', 'Contact Us']
   ]) assert.match(footer, new RegExp(`href="${href}">${label}`));
   assert.match(contact, /fetch\('\/api\/contact'/);
+});
+
+test('the footer and permanent refund redirect point to the canonical policy', async () => {
+  const [oldRoute, policy, footer] = await Promise.all([
+    source('app/refund-policy/page.js'),
+    source('app/legal/refund/page.js'),
+    source('lib/OwnerFooter.jsx')
+  ]);
+  assert.match(oldRoute, /permanentRedirect\('\/legal\/refund'\)/);
+  assert.match(policy, /canonical:\s*'https:\/\/www\.cookiesdigitalcreations\.com\/legal\/refund'/);
+  assert.match(footer, /href="\/legal\/refund">Refund \/ Cancellation Policy/);
+  assert.doesNotMatch(footer, /href="\/refund-policy"/);
 });
 
 test('Done-for-You keeps the request path alive when checkout is not configured', async () => {

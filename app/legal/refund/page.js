@@ -1,6 +1,9 @@
 import { LegalPolicyPage, PolicySection, PolicyList, finePrint } from '../../../lib/LegalPolicyPage';
 
-export const metadata = { title: 'Refund Policy | Cookie Mini Website Builder Pro' };
+export const metadata = {
+  title: 'Refund Policy | Cookie Mini Website Builder Pro',
+  alternates: { canonical: 'https://www.cookiesdigitalcreations.com/legal/refund' }
+};
 
 export default function RefundPage() {
   return (
